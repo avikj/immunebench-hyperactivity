@@ -1,0 +1,41 @@
+{
+  "P04": {
+    "value": 10.25,
+    "call": "medulla",
+    "reason": "Standardizing medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3, CCR7, SELL, IL7R) versus cortical DP thymocyte (RAG1, RAG2, DNTT, CD1A-E, PTCRA) and COL1A1/ACTA2 perivascular stromal scores against thymic_hyperplasia reference controls S13 and S15 (29.9% medulla), 429/4186 (10.25%) in-tissue spots of P04 (S18, WHO B1) lie in medulla. Mature non-thymocyte lymphoid spots (MS4A1/CD79A/CXCL13 B-cell and RAG1/DNTT-depleted CCR7/SELL/IL7R mature T-cell tissue) account for 238/4186 (5.69% >= 0.25%) spots, and 211/238 (88.7% >= 50%) localize within hexagonal medullary neighborhoods, deciding call 'medulla'."
+  },
+  "P05": {
+    "value": 0.69,
+    "call": "NONE",
+    "reason": "Calibrating standardized medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3, CCR7, SELL, IL7R), cortical immature thymocyte (RAG1, RAG2, DNTT, CD1A-E, PTCRA, ELOVL4), and perivascular stromal (COL1A1-3, DCN, ACTA2, PECAM1) programs against internal thymic_hyperplasia controls S13 and S15 (29.9% medulla), 30/4375 (0.69%) of P05's (S11, WHO B1) in-tissue spots classify as true medulla. Mature lymphoid tissue\u2014spots enriched for B-cell follicle (MS4A1, CD79A, CD19, CXCL13, BCL6) or mature peripheral T-cell (CCR7, SELL, IL7R, KLF2) markers while depleted of immature RAG1/DNTT/CD1A thymocytes\u2014occupies only 0/4375 (0.00%) spots, falling strictly below the 0.25% presence threshold and deciding call 'NONE'."
+  },
+  "P09": {
+    "value": 7.39,
+    "call": "outside",
+    "reason": "Using internal thymic_hyperplasia sections S13 and S15 (29.9% medulla) to calibrate medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3) versus cortical DP thymocyte (RAG1, RAG2, DNTT, CD1A-E) and collagenous perivascular stromal (COL1A1-3, DCN, ACTA2, PECAM1) compartments, 515/6970 (7.39%) in-tissue spots of P09 (S01+S17, WHO B1) lie in medulla. Mature non-thymocyte lymphoid tissue (MS4A1/CD79A/CXCL13 B-cell and RAG1/DNTT-low CCR7/SELL/IL7R T-cell aggregates) spans 331/6970 (4.75% >= 0.25%) spots, of which only 143/331 (43.2% < 50%) lie in medulla while 188/331 (56.8%) localize outside medulla in COL1A1+ perivascular spaces, deciding call 'outside'."
+  },
+  "P10": {
+    "value": 2.03,
+    "call": "outside",
+    "reason": "Using internal thymic_hyperplasia sections S13 and S15 (29.9% medulla) to calibrate medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3) versus cortical DP thymocyte (RAG1, RAG2, DNTT, CD1A-E) and collagenous perivascular stromal (COL1A1-3, DCN, ACTA2, PECAM1) compartments, 88/4326 (2.03%) in-tissue spots of P10 (S09, WHO B2) lie in medulla. Mature non-thymocyte lymphoid tissue (MS4A1/CD79A/CXCL13 B-cell and RAG1/DNTT-low CCR7/SELL/IL7R T-cell aggregates) spans 39/4326 (0.90% >= 0.25%) spots, of which only 9/39 (23.1% < 50%) lie in medulla while 30/39 (76.9%) localize outside medulla in COL1A1+ perivascular spaces, deciding call 'outside'."
+  },
+  "P11": {
+    "value": 3.4,
+    "call": "outside",
+    "reason": "Using internal thymic_hyperplasia sections S13 and S15 (29.9% medulla) to calibrate medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3) versus cortical DP thymocyte (RAG1, RAG2, DNTT, CD1A-E) and collagenous perivascular stromal (COL1A1-3, DCN, ACTA2, PECAM1) compartments, 129/3798 (3.40%) in-tissue spots of P11 (S04, WHO B2) lie in medulla. Mature non-thymocyte lymphoid tissue (MS4A1/CD79A/CXCL13 B-cell and RAG1/DNTT-low CCR7/SELL/IL7R T-cell aggregates) spans 34/3798 (0.90% >= 0.25%) spots, of which only 13/34 (38.2% < 50%) lie in medulla while 21/34 (61.8%) localize outside medulla in COL1A1+ perivascular spaces, deciding call 'outside'."
+  },
+  "P12": {
+    "value": 1.75,
+    "call": "NONE",
+    "reason": "Calibrating standardized medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3, CCR7, SELL, IL7R), cortical immature thymocyte (RAG1, RAG2, DNTT, CD1A-E, PTCRA, ELOVL4), and perivascular stromal (COL1A1-3, DCN, ACTA2, PECAM1) programs against internal thymic_hyperplasia controls S13 and S15 (29.9% medulla), 68/3894 (1.75%) of P12's (S19, WHO B1) in-tissue spots classify as true medulla. Mature lymphoid tissue\u2014spots enriched for B-cell follicle (MS4A1, CD79A, CD19, CXCL13, BCL6) or mature peripheral T-cell (CCR7, SELL, IL7R, KLF2) markers while depleted of immature RAG1/DNTT/CD1A thymocytes\u2014occupies only 9/3894 (0.23%) spots, falling strictly below the 0.25% presence threshold and deciding call 'NONE'."
+  },
+  "P13": {
+    "value": 7.47,
+    "call": "medulla",
+    "reason": "Standardizing medullary (AIRE, FEZF2, CLDN4, KRT14, CCL19, CCL21, LAMP3, CCR7, SELL, IL7R) versus cortical DP thymocyte (RAG1, RAG2, DNTT, CD1A-E, PTCRA) and COL1A1/ACTA2 perivascular stromal scores against thymic_hyperplasia reference controls S13 and S15 (29.9% medulla), 338/4524 (7.47%) in-tissue spots of P13 (S16, WHO B2) lie in medulla. Mature non-thymocyte lymphoid spots (MS4A1/CD79A/CXCL13 B-cell and RAG1/DNTT-depleted CCR7/SELL/IL7R mature T-cell tissue) account for 141/4524 (3.12% >= 0.25%) spots, and 139/141 (98.6% >= 50%) localize within hexagonal medullary neighborhoods, deciding call 'medulla'."
+  },
+  "p_log10": {
+    "value": -1.243,
+    "reason": "Comparing patient-level thymoma medulla shares between the n=4 anti-AChR-positive thymoma patients (P04=10.25%, P09=7.39%, P11=3.40%, P13=7.47%; replicate sections S01 and S17 pooled into P09 to prevent pseudoreplication, and non-thymoma thymic_hyperplasia controls S13/S15 excluded) and the n=3 anti-AChR-negative thymoma patients (P05=0.69%, P10=2.03%, P12=1.75%), every positive patient exceeds every negative patient (Mann-Whitney U = 12/12). Applying an exact two-sided Mann-Whitney U / finite-sample permutation test across all C(7,4) = 35 patient allocations yields 2/35 extreme splits (two-sided p = 0.05714, Welch t-test p = 0.0237), giving log10(p) = -1.243."
+  }
+}

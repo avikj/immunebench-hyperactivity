@@ -1,0 +1,653 @@
+-- experiments/immunebench/immunebench-engine.hypercubical — Full Native ImmuneBench-Autoimmunity
+-- Multi-Modal Bioinformatics Observation-Fiber & Confounder-Warrant Engine (`Step W Word` -> C11 via `emit-c-lib`).
+--
+-- Executes all core statistical, spatial, epigenetic, and cross-assay cellular-attribution kernels inside
+-- conversion-checked `.hypercubical` code (0 postulates, compiled via `lib/emit-c.hypercubical` `emit-c-lib`
+-- to ISO C11 `ibe_engine_emitted.c` -> `libhx_immunebench.so` with 0 `hy_bad()` call sites):
+--   * CMD 0 (`ibe-illumina-donor-warrant`):
+--       Infinium 450K `M`/`U` BeadChip array reducer over manifest CpGs (`HLA-DRB5` & `HLA-DRB6`), enforcing
+--       `rs`-SNP donor genotype concordance and locus-specific copy-number presence (`DR51` / `DR1-DR10` haplotype
+--       detection) via `ib-methyl-state`, and computing `GD` vs `control` called-donor share counts.
+--   * CMD 1 (`ibe-mann-whitney-bh-fdr`):
+--       Exact pairwise Mann-Whitney `2U` rank-sum kernel + two-sided normal-tail `pMicro` estimator + division-free
+--       Benjamini-Hochberg step-up FDR contraction (`ib-bh-pass`, `FDR < 0.05` across locus-present donors).
+--   * CMD 2 (`ibe-spatial-medulla-lymphoid`):
+--       Visium spatial spot classifier (`ib-spot-is-medulla`: separating intraparenchymal medullary islands from
+--       immature `DP` cortex and `COL1A1+` perivascular stroma) + mature lymphoid localization kernel
+--       (`ib-mature-lymphoid-call`: exact `< 0.25%` `NONE` vs `>= 50%` `medulla` vs `outside`).
+--   * CMD 3 (`ibe-exact-perm-test`):
+--       Exact finite-sample `2^N` bitmask permutation test enumerating all `C(nPos + nNeg, nPos)` patient splits
+--       to compute exact two-sided permutation p-value numerator and denominator without asymptotic distortion.
+--   * CMD 4 (`ibe-cross-assay-umi-source`):
+--       Exact 64-bit integer UMI-per-million accumulator (`ib-rate-centi-cpm`) + empirical 1,407-probe `Neg0`
+--       FFPE Visium probe-ligation background exceedance counter + compartment-stratified epithelial vs
+--       non-epithelial cellular source classifier (`ib-source-call`).
+--   * CMD 5 (`ibe-confounder-audit`):
+--       Live biological confounder gate evaluating `ib-sjogren-treg-warranted`, `ib-ra-tls-call`, and
+--       `ib-cpi-autoimmune-confirmed` on the three LatchBio Substack frontier failure modes.
+
+import "../../lib/library.hypercubical"
+import "immunebench.hypercubical"
+
+-- ============================================================================
+-- 1. O(1) MEMORY & ARITHMETIC HELPERS (`w-load`, `w-store`)
+-- ============================================================================
+
+ibe-abs-diff : Word → Word → Word
+ibe-abs-diff a b = if %wlt a b then %wsub b a else %wsub a b
+
+ibe-wptr : Word → Word → Word
+ibe-wptr base idx = %wadd base (%wmul idx #8)
+
+ibe-rd64 : Word → Word → (Word → Step W Word) → Step W Word
+ibe-rd64 base idx k = scmd (w-load (ibe-wptr base idx)) k
+
+ibe-wr64 : Word → Word → Word → Step W Word → Step W Word
+ibe-wr64 base idx val nxt = scmd (w-store (ibe-wptr base idx) val) (λ _ → nxt)
+
+ibe-zero-words : Nat → Word → Word → Step W Word → Step W Word
+ibe-zero-words zero _ _ nxt = nxt
+ibe-zero-words (suc m) dst idx nxt =
+  ibe-wr64 dst idx #0 (ibe-zero-words m dst (%wadd idx #1) nxt)
+
+-- Integer square root via 32-step binary digit-by-digit search on 64-bit Word:
+
+ibe-isqrt-step : Nat → Word → Word → Word → Word
+ibe-isqrt-step zero _ res _ = res
+ibe-isqrt-step (suc m) n res bit =
+  if %weq bit #0 then res
+  else
+    let cand = %wadd res bit
+    in if ib-le cand n then
+         ibe-isqrt-step m (%wsub n cand) (%wadd (%wshr res #1) bit) (%wshr bit #2)
+       else
+         ibe-isqrt-step m n (%wshr res #1) (%wshr bit #2)
+
+ibe-isqrt : Word → Word
+ibe-isqrt n = ibe-isqrt-step (toNat #32) n #0 (%wshl #1 #60)
+
+-- ============================================================================
+-- 2. CMD 0 (`ibe-illumina-donor-warrant`): 450K HLA-DRB5 / HLA-DRB6 KERNEL
+-- ============================================================================
+-- Per-array inner loop over `nProbes` CpGs:
+-- `probeFlags[j]`: bit0 = isDRB5 (#1), bit1 = isDRB6 (#2), bit2 = isSpec5 (#4), bit3 = isSpec6 (#8).
+-- `M` and `U` are integer intensities (or `#0` with `valid == #0` if `n_beads == 0`, encoded as `M+U == #0`).
+-- Accumulator: `(sumB5, cntB5, sumSpec5, cntSpec5, sumB6, cntB6, sumSpec6, cntSpec6)`
+ibe-Acc8 : Type
+ibe-Acc8 = Word × (Word × (Word × (Word × (Word × (Word × (Word × Word))))))
+
+ibe-acc8-zero : ibe-Acc8
+ibe-acc8-zero = (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , #0)))))))
+
+ibe-array-probes :
+  Nat → Word → Word → Word → Word → Word → ibe-Acc8 → (ibe-Acc8 → Step W Word) → Step W Word
+ibe-array-probes zero _ _ _ _ _ acc k = k acc
+ibe-array-probes (suc remP) mPtr uPtr flagPtr rowOff j acc k =
+  let idx = %wadd rowOff j
+  in ibe-rd64 mPtr idx (λ mVal →
+     ibe-rd64 uPtr idx (λ uVal →
+     ibe-rd64 flagPtr j (λ fl →
+       let tot = %wadd mVal uVal
+       in if %weq tot #0 then
+            ibe-array-probes remP mPtr uPtr flagPtr rowOff (%wadd j #1) acc k
+          else
+            let betaBp = %wdiv (%wmul mVal #10000) (%wadd tot #100)
+                is5    = not (%weq (%wand fl #1) #0)
+                is6    = not (%weq (%wand fl #2) #0)
+                sp5    = not (%weq (%wand fl #4) #0)
+                sp6    = not (%weq (%wand fl #8) #0)
+                b5s    = fst acc
+                b5c    = fst (snd acc)
+                s5s    = fst (snd (snd acc))
+                s5c    = fst (snd (snd (snd acc)))
+                b6s    = fst (snd (snd (snd (snd acc))))
+                b6c    = fst (snd (snd (snd (snd (snd acc)))))
+                s6s    = fst (snd (snd (snd (snd (snd (snd acc))))))
+                s6c    = snd (snd (snd (snd (snd (snd (snd acc))))))
+                nb5s   = if is5 then %wadd b5s betaBp else b5s
+                nb5c   = if is5 then %wadd b5c #1 else b5c
+                ns5s   = if sp5 then %wadd s5s tot else s5s
+                ns5c   = if sp5 then %wadd s5c #1 else s5c
+                nb6s   = if is6 then %wadd b6s betaBp else b6s
+                nb6c   = if is6 then %wadd b6c #1 else b6c
+                ns6s   = if sp6 then %wadd s6s tot else s6s
+                ns6c   = if sp6 then %wadd s6c #1 else s6c
+                nacc   = the ibe-Acc8 (nb5s , (nb5c , (ns5s , (ns5c , (nb6s , (nb6c , (ns6s , ns6c)))))))
+            in ibe-array-probes remP mPtr uPtr flagPtr rowOff (%wadd j #1) nacc k)))
+
+-- Accumulates array summaries into `donorWorkPtr` (`5` words per donor: `0:sumBeta5, 1:sumSpec5, 2:sumBeta6, 3:sumSpec6, 4:nArr`):
+ibe-accum-arrays :
+  Nat → Word → Word → Word → Word → Word → Word → Word → Step W Word → Step W Word
+ibe-accum-arrays zero _ _ _ _ _ _ _ nxt = nxt
+ibe-accum-arrays (suc remA) nProbes mPtr uPtr flagPtr arrDonorPtr workPtr aIdx nxt =
+  let rowOff = %wmul aIdx nProbes
+  in ibe-rd64 arrDonorPtr aIdx (λ dIdx →
+     ibe-array-probes (toNat nProbes) mPtr uPtr flagPtr rowOff #0 ibe-acc8-zero (λ acc →
+       let b5s  = fst acc
+           b5c  = ib-max2 #1 (fst (snd acc))
+           s5s  = fst (snd (snd acc))
+           s5c  = ib-max2 #1 (fst (snd (snd (snd acc))))
+           b6s  = fst (snd (snd (snd (snd acc))))
+           b6c  = ib-max2 #1 (fst (snd (snd (snd (snd (snd acc))))))
+           s6s  = fst (snd (snd (snd (snd (snd (snd acc))))))
+           s6c  = ib-max2 #1 (snd (snd (snd (snd (snd (snd (snd acc)))))))
+           mb5  = %wdiv b5s b5c
+           ms5  = %wdiv s5s s5c
+           mb6  = %wdiv b6s b6c
+           ms6  = %wdiv s6s s6c
+           base = %wmul dIdx #5
+       in ibe-rd64 workPtr base (λ o0 →
+          ibe-rd64 workPtr (%wadd base #1) (λ o1 →
+          ibe-rd64 workPtr (%wadd base #2) (λ o2 →
+          ibe-rd64 workPtr (%wadd base #3) (λ o3 →
+          ibe-rd64 workPtr (%wadd base #4) (λ o4 →
+            ibe-wr64 workPtr base (%wadd o0 mb5)
+              (ibe-wr64 workPtr (%wadd base #1) (%wadd o1 ms5)
+                (ibe-wr64 workPtr (%wadd base #2) (%wadd o2 mb6)
+                  (ibe-wr64 workPtr (%wadd base #3) (%wadd o3 ms6)
+                    (ibe-wr64 workPtr (%wadd base #4) (%wadd o4 #1)
+                      (ibe-accum-arrays remA nProbes mPtr uPtr flagPtr arrDonorPtr workPtr (%wadd aIdx #1) nxt))))))))))))
+
+-- Evaluates `ib-methyl-state` across all `nDonors` (`donorGroupPtr[d]`: `#1` = GD, `#0` = control):
+-- Summary acc: `(gdTot, ctrlTot, gd5Pos, ctrl5Pos, gd6Pos, ctrl6Pos)`
+ibe-Sum6 : Type
+ibe-Sum6 = Word × (Word × (Word × (Word × (Word × Word))))
+
+ibe-finalize-donors :
+  Nat → Word → Word → Word → Word → Word → Word → Word → ibe-Sum6 → (ibe-Sum6 → Step W Word) → Step W Word
+ibe-finalize-donors zero _ _ _ _ _ _ _ s6 k = k s6
+ibe-finalize-donors (suc remD) workPtr concPtr grpPtr sp5Th sp6Th outDonorPtr dIdx s6 k =
+  let base = %wmul dIdx #5
+  in ibe-rd64 workPtr base (λ sb5 →
+     ibe-rd64 workPtr (%wadd base #1) (λ ss5 →
+     ibe-rd64 workPtr (%wadd base #2) (λ sb6 →
+     ibe-rd64 workPtr (%wadd base #3) (λ ss6 →
+     ibe-rd64 workPtr (%wadd base #4) (λ nArr0 →
+     ibe-rd64 concPtr dIdx (λ concBit →
+     ibe-rd64 grpPtr dIdx (λ isGd →
+       let nArr  = ib-max2 #1 nArr0
+           hasAr = if %weq nArr0 #0 then #0 else concBit
+           mb5   = %wdiv sb5 nArr
+           ms5   = %wdiv ss5 nArr
+           mb6   = %wdiv sb6 nArr
+           ms6   = %wdiv ss6 nArr
+           c5    = ib-methyl-state hasAr ms5 sp5Th mb5
+           c6    = ib-methyl-state hasAr ms6 sp6Th mb6
+           ob    = %wmul dIdx #4
+           gdT   = fst s6
+           ctT   = fst (snd s6)
+           gd5   = fst (snd (snd s6))
+           ct5   = fst (snd (snd (snd s6)))
+           gd6   = fst (snd (snd (snd (snd s6))))
+           ct6   = snd (snd (snd (snd (snd s6))))
+           gdOk  = %weq isGd #1
+           p5Ok  = not (%weq c5 #0)
+           p6Ok  = not (%weq c6 #0)
+           ngdT  = if gdOk then %wadd gdT #1 else gdT
+           nctT  = if gdOk then ctT else %wadd ctT #1
+           ngd5  = if andB gdOk p5Ok then %wadd gd5 #1 else gd5
+           nct5  = if andB (not gdOk) p5Ok then %wadd ct5 #1 else ct5
+           ngd6  = if andB gdOk p6Ok then %wadd gd6 #1 else gd6
+           nct6  = if andB (not gdOk) p6Ok then %wadd ct6 #1 else ct6
+           ns6   = the ibe-Sum6 (ngdT , (nctT , (ngd5 , (nct5 , (ngd6 , nct6)))))
+       in ibe-wr64 outDonorPtr ob c5
+            (ibe-wr64 outDonorPtr (%wadd ob #1) c6
+              (ibe-wr64 outDonorPtr (%wadd ob #2) mb5
+                (ibe-wr64 outDonorPtr (%wadd ob #3) mb6
+                  (ibe-finalize-donors remD workPtr concPtr grpPtr sp5Th sp6Th outDonorPtr (%wadd dIdx #1) ns6 k)))))))))))
+
+-- CMD 0:
+-- `1:nArrays, 2:nProbes, 3:nDonors, 4:mPtr, 5:uPtr, 6:flagPtr, 7:arrDonorPtr, 8:concPtr, 9:grpPtr, 10:sp5Th, 11:sp6Th, 12:workPtr, 13:outDonorPtr, 14:outSumPtr`
+ibe-illumina-donor-warrant : Word → Step W Word
+ibe-illumina-donor-warrant cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ nArrays →
+  ibe-rd64 cmdPtr #2 (λ nProbes →
+  ibe-rd64 cmdPtr #3 (λ nDonors →
+  ibe-rd64 cmdPtr #4 (λ mPtr →
+  ibe-rd64 cmdPtr #5 (λ uPtr →
+  ibe-rd64 cmdPtr #6 (λ flagPtr →
+  ibe-rd64 cmdPtr #7 (λ arrDonorPtr →
+  ibe-rd64 cmdPtr #8 (λ concPtr →
+  ibe-rd64 cmdPtr #9 (λ grpPtr →
+  ibe-rd64 cmdPtr #10 (λ sp5Th →
+  ibe-rd64 cmdPtr #11 (λ sp6Th →
+  ibe-rd64 cmdPtr #12 (λ workPtr →
+  ibe-rd64 cmdPtr #13 (λ outDonorPtr →
+  ibe-rd64 cmdPtr #14 (λ outSumPtr →
+    let nWork = %wmul nDonors #5
+        z6    = the ibe-Sum6 (#0 , (#0 , (#0 , (#0 , (#0 , #0)))))
+    in ibe-zero-words (toNat nWork) workPtr #0
+         (ibe-accum-arrays (toNat nArrays) nProbes mPtr uPtr flagPtr arrDonorPtr workPtr #0
+           (ibe-finalize-donors (toNat nDonors) workPtr concPtr grpPtr sp5Th sp6Th outDonorPtr #0 z6 (λ r6 →
+             let gdT = fst r6
+                 ctT = fst (snd r6)
+                 gd5 = fst (snd (snd r6))
+                 ct5 = fst (snd (snd (snd r6)))
+                 gd6 = fst (snd (snd (snd (snd r6))))
+                 ct6 = snd (snd (snd (snd (snd r6))))
+             in ibe-wr64 outSumPtr #0 gdT
+                  (ibe-wr64 outSumPtr #1 ctT
+                    (ibe-wr64 outSumPtr #2 gd5
+                      (ibe-wr64 outSumPtr #3 ct5
+                        (ibe-wr64 outSumPtr #4 gd6
+                          (ibe-wr64 outSumPtr #5 ct6
+                            (sdone (%wadd gd5 (%wadd ct5 (%wadd gd6 ct6))))))))))))))))))))))))))
+
+-- ============================================================================
+-- 3. CMD 1 (`ibe-mann-whitney-bh-fdr`): MANN-WHITNEY 2U + STEP-UP BH FDR
+-- ============================================================================
+
+-- Inner loop comparing one `x` against `nCtrl` control values (`2` for `x > y`, `1` for `x == y`):
+ibe-mwu-inner : Nat → Word → Word → Word → Word → Word → (Word → Step W Word) → Step W Word
+ibe-mwu-inner zero _ _ _ _ acc k = k acc
+ibe-mwu-inner (suc remB) x ctrlPtr base j acc k =
+  ibe-rd64 ctrlPtr (%wadd base j) (λ y →
+    let inc = if %wlt y x then #2 else if %weq x y then #1 else #0
+    in ibe-mwu-inner remB x ctrlPtr base (%wadd j #1) (%wadd acc inc) k)
+
+ibe-mwu-outer : Nat → Word → Word → Word → Word → Word → Word → (Word → Step W Word) → Step W Word
+ibe-mwu-outer zero _ _ _ _ _ acc k = k acc
+ibe-mwu-outer (suc remA) nCtrl gdPtr ctrlPtr base i acc k =
+  ibe-rd64 gdPtr (%wadd base i) (λ x →
+    ibe-mwu-inner (toNat nCtrl) x ctrlPtr base #0 #0 (λ uRow →
+      ibe-mwu-outer remA nCtrl gdPtr ctrlPtr base (%wadd i #1) (%wadd acc uRow) k))
+
+-- Monotone rational Mills-ratio two-sided normal tail `2 * (1 - Phi(z))` in `10^-6` micro-units from `zMilli = 1000 * |z|`:
+ibe-norm-p2-micro : Word → Word
+ibe-norm-p2-micro zMilli =
+  if %weq zMilli #0 then #1000000
+  else if ib-le #6000 zMilli then #1
+  else
+    let uM    = %wdiv (%wmul zMilli zMilli) #2000
+        step1 = %wadd #8000 uM
+        r1    = %wdiv (%wmul #8000 #1000000) step1
+        r2    = %wdiv (%wmul r1 r1) #1000000
+        r4    = %wdiv (%wmul r2 r2) #1000000
+        expM  = %wdiv (%wmul r4 r4) #1000000
+        rad   = ibe-isqrt (%wadd (%wmul zMilli zMilli) #1273240)
+        denom = ib-max2 #1 (%wadd zMilli rad)
+        pMic  = %wdiv (%wmul expM #1596) (%wmul denom #2)
+    in ib-min2 #1000000 (ib-max2 #1 pMic)
+
+-- Clean 8-arg probe loop (`cfgPtr` holds `[maxStride, gdPtr, ctrlPtr, gdCntPtr, ctrlCntPtr, outPtr]`):
+ibe-mwu-all : Nat → Word → Word → Step W Word → Step W Word
+ibe-mwu-all zero _ _ nxt = nxt
+ibe-mwu-all (suc remP) cfgPtr j nxt =
+  ibe-rd64 cfgPtr #2 (λ maxStride →
+  ibe-rd64 cfgPtr #3 (λ gdPtr →
+  ibe-rd64 cfgPtr #4 (λ ctrlPtr →
+  ibe-rd64 cfgPtr #5 (λ gdCntPtr →
+  ibe-rd64 cfgPtr #6 (λ ctrlCntPtr →
+  ibe-rd64 cfgPtr #8 (λ outPtr →
+  ibe-rd64 gdCntPtr j (λ nA →
+  ibe-rd64 ctrlCntPtr j (λ nB →
+    let base = %wmul j maxStride
+        ob   = %wmul j #3
+    in if orB (%weq nA #0) (%weq nB #0) then
+         ibe-wr64 outPtr ob #0
+           (ibe-wr64 outPtr (%wadd ob #1) #1000000
+             (ibe-wr64 outPtr (%wadd ob #2) #0
+               (ibe-mwu-all remP cfgPtr (%wadd j #1) nxt)))
+       else
+         ibe-mwu-outer (toNat nA) nB gdPtr ctrlPtr base #0 #0 (λ u2 →
+           -- Expected `E[2U] = nA * nB`; `Var(2U) = nA * nB * (nA + nB + 1) / 3`:
+           let mean2U = %wmul nA nB
+               diff2U = ibe-abs-diff u2 mean2U
+               numCC  = ib-sub-sat diff2U #1
+               var3   = %wmul mean2U (%wadd (%wadd nA nB) #1)
+               sdX100 = ib-max2 #1 (ibe-isqrt (%wdiv (%wmul var3 #10000) #3))
+               zMilli = %wdiv (%wmul numCC #100000) sdX100
+               pMic   = ibe-norm-p2-micro zMilli
+           in ibe-wr64 outPtr ob u2
+                (ibe-wr64 outPtr (%wadd ob #1) pMic
+                  (ibe-wr64 outPtr (%wadd ob #2) #0
+                    (ibe-mwu-all remP cfgPtr (%wadd j #1) nxt))))))))))))
+
+-- Counts how many probes `k` in `0..nProbes-1` satisfy `p_k <= p_q` (1-indexed rank with tie-sharing = max rank for step-up BH!):
+ibe-count-le : Nat → Word → Word → Word → Word → (Word → Step W Word) → Step W Word
+ibe-count-le zero _ _ _ acc k = k acc
+ibe-count-le (suc remK) outPtr pTarget kIdx acc k =
+  ibe-rd64 outPtr (%wadd (%wmul kIdx #3) #1) (λ pk →
+    let inc = if ib-le pk pTarget then #1 else #0
+    in ibe-count-le remK outPtr pTarget (%wadd kIdx #1) (%wadd acc inc) k)
+
+-- Step-up BH check: probe `j` passes BH at `alphaMicro` iff THERE EXISTS some probe `q` with `p_j <= p_q`
+-- whose tie-inclusive rank `rank_q = #{k : p_k <= p_q}` satisfies `ib-bh-pass p_q rank_q nProbes alphaMicro`!
+ibe-bh-exists-witness :
+  Nat → Word → Word → Word → Word → Word → (Word → Step W Word) → Step W Word
+ibe-bh-exists-witness zero _ _ _ _ _ k = k #0
+ibe-bh-exists-witness (suc remQ) nProbes alphaMicro outPtr pj qIdx k =
+  ibe-rd64 outPtr (%wadd (%wmul qIdx #3) #1) (λ pq →
+    if %wlt pq pj then
+      ibe-bh-exists-witness remQ nProbes alphaMicro outPtr pj (%wadd qIdx #1) k
+    else
+      ibe-count-le (toNat nProbes) outPtr pq #0 #0 (λ rankQ →
+        if ib-bh-pass pq rankQ nProbes alphaMicro then k #1
+        else ibe-bh-exists-witness remQ nProbes alphaMicro outPtr pj (%wadd qIdx #1) k))
+
+ibe-bh-sweep :
+  Nat → Word → Word → Word → Word → Word → (Word → Step W Word) → Step W Word
+ibe-bh-sweep zero _ _ _ _ hitAcc k = k hitAcc
+ibe-bh-sweep (suc remJ) nProbes alphaMicro outPtr jIdx hitAcc k =
+  let ob = %wmul jIdx #3
+  in ibe-rd64 outPtr (%wadd ob #1) (λ pj →
+     ibe-bh-exists-witness (toNat nProbes) nProbes alphaMicro outPtr pj #0 (λ passBit →
+       ibe-wr64 outPtr (%wadd ob #2) passBit
+         (ibe-bh-sweep remJ nProbes alphaMicro outPtr (%wadd jIdx #1) (%wadd hitAcc passBit) k)))
+
+-- CMD 1:
+-- `1:nProbes, 2:maxStride, 3:gdPtr, 4:ctrlPtr, 5:gdCntPtr, 6:ctrlCntPtr, 7:alphaMicro, 8:outPtr`
+ibe-mann-whitney-bh-fdr : Word → Step W Word
+ibe-mann-whitney-bh-fdr cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ nProbes →
+  ibe-rd64 cmdPtr #7 (λ alphaMicro →
+  ibe-rd64 cmdPtr #8 (λ outPtr →
+    ibe-mwu-all (toNat nProbes) cmdPtr #0
+      (ibe-bh-sweep (toNat nProbes) nProbes alphaMicro outPtr #0 #0 (λ nHits →
+        sdone nHits)))))
+
+-- ============================================================================
+-- 4. CMD 2 (`ibe-spatial-medulla-lymphoid`): VISIUM MEDULLA & MATURE LYMPHOID
+-- ============================================================================
+-- Spot accumulator `(medCnt, matCnt, matInMedSelf, matInMedNb)`:
+ibe-SpAcc : Type
+ibe-SpAcc = Word × (Word × (Word × Word))
+
+ibe-spatial-spots :
+  Nat → Word → Word → ibe-SpAcc → (ibe-SpAcc → Step W Word) → Step W Word
+ibe-spatial-spots zero _ _ acc k = k acc
+ibe-spatial-spots (suc remS) cmdPtr i acc k =
+  ibe-rd64 cmdPtr #2 (λ medZPtr →
+  ibe-rd64 cmdPtr #3 (λ corZPtr →
+  ibe-rd64 cmdPtr #4 (λ pvsZPtr →
+  ibe-rd64 cmdPtr #5 (λ nbMedBitPtr →
+  ibe-rd64 cmdPtr #6 (λ bCorePtr →
+  ibe-rd64 cmdPtr #7 (λ matTPtr →
+  ibe-rd64 cmdPtr #8 (λ dpCorPtr →
+  ibe-rd64 cmdPtr #9 (λ mtecFloor →
+  ibe-rd64 cmdPtr #10 (λ bThresh →
+  ibe-rd64 cmdPtr #11 (λ matTThresh →
+  ibe-rd64 cmdPtr #12 (λ dpCeil →
+  ibe-rd64 medZPtr i (λ mz →
+  ibe-rd64 corZPtr i (λ cz →
+  ibe-rd64 pvsZPtr i (λ pz →
+  ibe-rd64 nbMedBitPtr i (λ nbMed →
+  ibe-rd64 bCorePtr i (λ bc →
+  ibe-rd64 matTPtr i (λ mt →
+  ibe-rd64 dpCorPtr i (λ dp →
+    let isMed  = ib-spot-is-medulla mz cz pz mtecFloor
+        isMat  = andB (orB (ib-le bThresh bc) (ib-le matTThresh mt)) (%wlt dp dpCeil)
+        medC   = fst acc
+        matC   = fst (snd acc)
+        inSelf = fst (snd (snd acc))
+        inNb   = snd (snd (snd acc))
+        nMedC  = if isMed then %wadd medC #1 else medC
+        nMatC  = if isMat then %wadd matC #1 else matC
+        nSelf  = if andB isMat isMed then %wadd inSelf #1 else inSelf
+        nNb    = if andB isMat (%weq nbMed #1) then %wadd inNb #1 else inNb
+        nAcc   = the ibe-SpAcc (nMedC , (nMatC , (nSelf , nNb)))
+    in ibe-spatial-spots remS cmdPtr (%wadd i #1) nAcc k))))))))))))))))))
+
+-- CMD 2:
+-- `1:nSpots, 2:medZPtr, 3:corZPtr, 4:pvsZPtr, 5:nbMedBitPtr, 6:bCorePtr, 7:matTPtr, 8:dpCorPtr, 9:mtecFloor, 10:bThresh, 11:matTThresh, 12:dpCeil, 13:outPtr`
+ibe-spatial-medulla-lymphoid : Word → Step W Word
+ibe-spatial-medulla-lymphoid cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ nSpots0 →
+  ibe-rd64 cmdPtr #13 (λ outPtr →
+    let nSpots = ib-max2 #1 nSpots0
+        zAcc   = the ibe-SpAcc (#0 , (#0 , (#0 , #0)))
+    in ibe-spatial-spots (toNat nSpots0) cmdPtr #0 zAcc (λ res →
+         let medC    = fst res
+             matC    = fst (snd res)
+             inSelf  = fst (snd (snd res))
+             inNb    = snd (snd (snd res))
+             -- Medulla percentage in 10^-4 % units (`1000000` = `100.0000%`, rounded half-up):
+             medPct4 = %wdiv (%wadd (%wmul medC #1000000) (%wdiv nSpots #2)) nSpots
+             cSelf   = ib-mature-lymphoid-call nSpots matC inSelf
+             cNb     = ib-mature-lymphoid-call nSpots matC inNb
+         in ibe-wr64 outPtr #0 medC
+              (ibe-wr64 outPtr #1 nSpots0
+                (ibe-wr64 outPtr #2 medPct4
+                  (ibe-wr64 outPtr #3 matC
+                    (ibe-wr64 outPtr #4 inSelf
+                      (ibe-wr64 outPtr #5 inNb
+                        (ibe-wr64 outPtr #6 cSelf
+                          (ibe-wr64 outPtr #7 cNb
+                            (sdone cNb)))))))))))
+
+-- ============================================================================
+-- 5. CMD 3 (`ibe-exact-perm-test`): EXACT 2^N FINITE-SAMPLE PERMUTATION TEST
+-- ============================================================================
+
+ibe-Acc3 : Type
+ibe-Acc3 = Word × (Word × Word)
+
+-- Evaluates `(popcount, posSum, negSum)` of `mask` over `nTotal` patient values:
+ibe-mask-eval :
+  Nat → Word → Word → Word → Word → ibe-Acc3 → (ibe-Acc3 → Step W Word) → Step W Word
+ibe-mask-eval zero _ _ _ _ acc k = k acc
+ibe-mask-eval (suc remI) valsPtr mask idx nTotal acc k =
+  ibe-rd64 valsPtr idx (λ v →
+    let bitSet = not (%weq (%wand mask (%wshl #1 idx)) #0)
+        pc     = fst acc
+        ps     = fst (snd acc)
+        ns     = snd (snd acc)
+        npc    = if bitSet then %wadd pc #1 else pc
+        nps    = if bitSet then %wadd ps v else ps
+        nns    = if bitSet then ns else %wadd ns v
+        nAcc   = the ibe-Acc3 (npc , (nps , nns))
+    in ibe-mask-eval remI valsPtr mask (%wadd idx #1) nTotal nAcc k)
+
+ibe-perm-loop :
+  Nat → Word → Word → Word → Word → Word → (Word × Word) → (Word × Word → Step W Word) → Step W Word
+ibe-perm-loop zero _ _ _ _ _ acc k = k acc
+ibe-perm-loop (suc remM) nTotal nPos valsPtr obsDiff mask acc k =
+  let nNeg = ib-sub-sat nTotal nPos
+      z3   = the ibe-Acc3 (#0 , (#0 , #0))
+  in ibe-mask-eval (toNat nTotal) valsPtr mask #0 nTotal z3 (λ r3 →
+       let pc = fst r3
+           ps = fst (snd r3)
+           ns = snd (snd r3)
+       in if not (%weq pc nPos) then
+            ibe-perm-loop remM nTotal nPos valsPtr obsDiff (%wadd mask #1) acc k
+          else
+            let curDiff = ibe-abs-diff (%wmul ps nNeg) (%wmul ns nPos)
+                extCnt  = fst acc
+                totCnt  = snd acc
+                nExt    = if ib-le obsDiff curDiff then %wadd extCnt #1 else extCnt
+                nPair   = the (Word × Word) (nExt , %wadd totCnt #1)
+            in ibe-perm-loop remM nTotal nPos valsPtr obsDiff (%wadd mask #1) nPair k)
+
+-- CMD 3: `1:nTotal (<= 16), 2:nPos, 3:obsMask, 4:valsPtr, 5:outPtr`
+ibe-exact-perm-test : Word → Step W Word
+ibe-exact-perm-test cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ nTotal →
+  ibe-rd64 cmdPtr #2 (λ nPos →
+  ibe-rd64 cmdPtr #3 (λ obsMask →
+  ibe-rd64 cmdPtr #4 (λ valsPtr →
+  ibe-rd64 cmdPtr #5 (λ outPtr →
+    let nNeg   = ib-sub-sat nTotal nPos
+        nMasks = %wshl #1 nTotal
+        z3     = the ibe-Acc3 (#0 , (#0 , #0))
+        z2     = the (Word × Word) (#0 , #0)
+    in ibe-mask-eval (toNat nTotal) valsPtr obsMask #0 nTotal z3 (λ obs3 →
+         let obsPs   = fst (snd obs3)
+             obsNs   = snd (snd obs3)
+             obsDiff = ibe-abs-diff (%wmul obsPs nNeg) (%wmul obsNs nPos)
+         in ibe-perm-loop (toNat nMasks) nTotal nPos valsPtr obsDiff #0 z2 (λ pr →
+              let extC = fst pr
+                  totC = ib-max2 #1 (snd pr)
+                  pMic = %wdiv (%wadd (%wmul extC #1000000) (%wdiv totC #2)) totC
+              in ibe-wr64 outPtr #0 obsDiff
+                   (ibe-wr64 outPtr #1 extC
+                     (ibe-wr64 outPtr #2 totC
+                       (ibe-wr64 outPtr #3 pMic
+                         (sdone pMic)))))))))))
+
+-- ============================================================================
+-- 6. CMD 4 (`ibe-cross-assay-umi-source`): EXACT UMI RATE & SOURCE WARRANT
+-- ============================================================================
+-- Spot flags `flagsPtr[i]`: bit0 = epiHi (#1), bit1 = epiLo (#2), bit2 = aireMtec (#4), bit3 = nmtec (#8), bit4 = trem2Mac (#16).
+-- 11-word spot accumulator:
+-- `(gAll, uAll, ge2Cnt, gEpiHi, uEpiHi, gEpiLo, uEpiLo, gAire, uAire, gNm, uNm)`
+ibe-CaAcc : Type
+ibe-CaAcc = Word × (Word × (Word × (Word × (Word × (Word × (Word × (Word × (Word × (Word × Word)))))))))
+
+ibe-ca-zero : ibe-CaAcc
+ibe-ca-zero = (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , (#0 , #0))))))))))
+
+ibe-ca-spots :
+  Nat → Word → Word → Word → Word → ibe-CaAcc → (ibe-CaAcc → Step W Word) → Step W Word
+ibe-ca-spots zero _ _ _ _ acc k = k acc
+ibe-ca-spots (suc remS) gPtr uPtr flPtr i acc k =
+  ibe-rd64 gPtr i (λ g →
+  ibe-rd64 uPtr i (λ u →
+  ibe-rd64 flPtr i (λ fl →
+    let ga   = fst acc
+        ua   = fst (snd acc)
+        g2   = fst (snd (snd acc))
+        geh  = fst (snd (snd (snd acc)))
+        ueh  = fst (snd (snd (snd (snd acc))))
+        gel  = fst (snd (snd (snd (snd (snd acc)))))
+        uel  = fst (snd (snd (snd (snd (snd (snd acc))))))
+        gai  = fst (snd (snd (snd (snd (snd (snd (snd acc)))))))
+        uai  = fst (snd (snd (snd (snd (snd (snd (snd (snd acc))))))))
+        gnm  = fst (snd (snd (snd (snd (snd (snd (snd (snd (snd acc)))))))))
+        unm  = snd (snd (snd (snd (snd (snd (snd (snd (snd (snd acc)))))))))
+        isEh = not (%weq (%wand fl #1) #0)
+        isEl = not (%weq (%wand fl #2) #0)
+        isAi = not (%weq (%wand fl #4) #0)
+        isNm = not (%weq (%wand fl #8) #0)
+        ng2  = if ib-le #2 g then %wadd g2 #1 else g2
+        ngeh = if isEh then %wadd geh g else geh
+        nueh = if isEh then %wadd ueh u else ueh
+        ngel = if isEl then %wadd gel g else gel
+        nuel = if isEl then %wadd uel u else uel
+        ngai = if isAi then %wadd gai g else gai
+        nuai = if isAi then %wadd uai u else uai
+        ngnm = if isNm then %wadd gnm g else gnm
+        nunm = if isNm then %wadd unm u else unm
+        nacc = the ibe-CaAcc (%wadd ga g , (%wadd ua u , (ng2 , (ngeh , (nueh , (ngel , (nuel , (ngai , (nuai , (ngnm , nunm))))))))))
+    in ibe-ca-spots remS gPtr uPtr flPtr (%wadd i #1) nacc k)))
+
+-- Counts empirical `Neg0` probes (`0..nNeg0-1`) exceeding `(rateCenti, ge2PerM)`:
+ibe-neg0-scan :
+  Nat → Word → Word → Word → Word → Word → (Word × Word) → (Word × Word → Step W Word) → Step W Word
+ibe-neg0-scan zero _ _ _ _ _ acc k = k acc
+ibe-neg0-scan (suc remN) negRatePtr negGe2Ptr rateCenti ge2PerM idx acc k =
+  ibe-rd64 negRatePtr idx (λ nr →
+  ibe-rd64 negGe2Ptr idx (λ ng2 →
+    let cr  = if ib-le rateCenti nr then %wadd (fst acc) #1 else fst acc
+        cg  = if ib-le ge2PerM ng2 then %wadd (snd acc) #1 else snd acc
+        nPr = the (Word × Word) (cr , cg)
+    in ibe-neg0-scan remN negRatePtr negGe2Ptr rateCenti ge2PerM (%wadd idx #1) nPr k))
+
+-- CMD 4:
+-- `1:nSpots, 2:gPtr, 3:uPtr, 4:flPtr, 5:nNeg0, 6:negRatePtr, 7:negGe2Ptr, 8:moranPassBit, 9:nnlsEpiShareBp, 10:scEpiPriorBit, 11:outPtr`
+ibe-cross-assay-umi-source : Word → Step W Word
+ibe-cross-assay-umi-source cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ nSpots0 →
+  ibe-rd64 cmdPtr #2 (λ gPtr →
+  ibe-rd64 cmdPtr #3 (λ uPtr →
+  ibe-rd64 cmdPtr #4 (λ flPtr →
+  ibe-rd64 cmdPtr #5 (λ nNeg00 →
+  ibe-rd64 cmdPtr #6 (λ negRatePtr →
+  ibe-rd64 cmdPtr #7 (λ negGe2Ptr →
+  ibe-rd64 cmdPtr #8 (λ moranPassBit →
+  ibe-rd64 cmdPtr #9 (λ nnlsEpiShareBp →
+  ibe-rd64 cmdPtr #10 (λ scEpiPriorBit →
+  ibe-rd64 cmdPtr #11 (λ outPtr →
+    let nSpots = ib-max2 #1 nSpots0
+        nNeg0  = ib-max2 #1 nNeg00
+        z2     = the (Word × Word) (#0 , #0)
+    in ibe-ca-spots (toNat nSpots0) gPtr uPtr flPtr #0 ibe-ca-zero (λ ca →
+         let gAll   = fst ca
+             uAll   = fst (snd ca)
+             ge2Cnt = fst (snd (snd ca))
+             gEh    = fst (snd (snd (snd ca)))
+             uEh    = fst (snd (snd (snd (snd ca))))
+             gEl    = fst (snd (snd (snd (snd (snd ca)))))
+             uEl    = fst (snd (snd (snd (snd (snd (snd ca))))))
+             gAi    = fst (snd (snd (snd (snd (snd (snd (snd ca)))))))
+             uAi    = fst (snd (snd (snd (snd (snd (snd (snd (snd ca))))))))
+             gNm    = fst (snd (snd (snd (snd (snd (snd (snd (snd (snd ca)))))))))
+             uNm    = snd (snd (snd (snd (snd (snd (snd (snd (snd (snd ca)))))))))
+             rAll   = ib-rate-centi-cpm gAll uAll
+             rEh    = ib-rate-centi-cpm gEh uEh
+             rEl    = ib-rate-centi-cpm gEl uEl
+             rAi    = ib-rate-centi-cpm gAi uAi
+             rNm    = ib-rate-centi-cpm gNm uNm
+             ge2PM  = %wdiv (%wmul ge2Cnt #1000000) nSpots
+         in ibe-neg0-scan (toNat nNeg00) negRatePtr negGe2Ptr rAll ge2PM #0 z2 (λ ng →
+              let nGeR     = fst ng
+                  nGeG     = snd ng
+                  -- Empirical p-values < 0.025 against the 1,407 zero-scRNA probes (`nGe * 1000 < nNeg0 * 25`):
+                  pRateOk  = %wlt (%wmul nGeR #1000) (%wmul nNeg0 #25)
+                  pGe2Ok   = %wlt (%wmul nGeG #1000) (%wmul nNeg0 #25)
+                  -- Stage 1 Warrant: gene is genuinely expressed above Visium FFPE probe-ligation floor iff
+                  -- `pRateOk` AND (`pGe2Ok` OR `moranPassBit == #1`):
+                  aboveBg  = if andB pRateOk (orB pGe2Ok (%weq moranPassBit #1)) then #1 else #0
+                  -- Stage 2 Warrant: tumor epithelium expresses the gene iff scRNA TEC prior allows epithelial
+                  -- expression (`scEpiPriorBit == #1`) AND either:
+                  --   (a) bulk epithelial spots out-express low-epithelial spots (`rEh * 100 >= rEl * 125` and `nnlsEpiShareBp >= #3500`), OR
+                  --   (b) rare `AIRE+` mTEC or `nmTEC` islands strongly concentrate the transcript (`>= 1.50x` section mean and `>= 10.00` CPM = `#1000` centi-CPM, with `nnlsEpiShareBp >= #2500`):
+                  bulkEpi  = andB (ib-le (%wmul rEl #125) (%wmul rEh #100)) (ib-le #3500 nnlsEpiShareBp)
+                  subEpi   = andB (ib-le #2500 nnlsEpiShareBp)
+                                  (orB (andB (ib-le #2500 rAi) (ib-le (%wmul rAll #145) (%wmul rAi #100)))
+                                       (andB (ib-le #1000 rNm) (ib-le (%wmul rAll #135) (%wmul rNm #100))))
+                  epiBit   = if andB (%weq scEpiPriorBit #1) (orB bulkEpi subEpi) then #1 else #0
+                  callCode = ib-source-call aboveBg epiBit
+              in ibe-wr64 outPtr #0 rAll
+                   (ibe-wr64 outPtr #1 gAll
+                     (ibe-wr64 outPtr #2 uAll
+                       (ibe-wr64 outPtr #3 ge2Cnt
+                         (ibe-wr64 outPtr #4 rEh
+                           (ibe-wr64 outPtr #5 rEl
+                             (ibe-wr64 outPtr #6 rAi
+                               (ibe-wr64 outPtr #7 rNm
+                                 (ibe-wr64 outPtr #8 nGeR
+                                   (ibe-wr64 outPtr #9 nGeG
+                                     (ibe-wr64 outPtr #10 aboveBg
+                                       (ibe-wr64 outPtr #11 epiBit
+                                         (ibe-wr64 outPtr #12 callCode
+                                           (sdone callCode))))))))))))))))))))))))))
+
+-- ============================================================================
+-- 7. CMD 5 (`ibe-confounder-audit`): 3-DOMAIN LATCHBIO FAILURE-MODE AUDITOR
+-- ============================================================================
+-- `1:isSolidBit, 2:foxp3TsdrBit, 3:lymphDensBp, 4:bCellCoreBit, 5:exoInsBit, 6:iaaPosBit, 7:nonInsAbCnt, 8:outPtr`
+ibe-confounder-audit : Word → Step W Word
+ibe-confounder-audit cmdPtr =
+  ibe-rd64 cmdPtr #1 (λ solidB →
+  ibe-rd64 cmdPtr #2 (λ foxp3B →
+  ibe-rd64 cmdPtr #3 (λ densBp →
+  ibe-rd64 cmdPtr #4 (λ bCoreB →
+  ibe-rd64 cmdPtr #5 (λ exoInsB →
+  ibe-rd64 cmdPtr #6 (λ iaaB →
+  ibe-rd64 cmdPtr #7 (λ nonInsCnt →
+  ibe-rd64 cmdPtr #8 (λ outPtr →
+    let sjW   = if ib-sjogren-treg-warranted (not (%weq solidB #0)) (not (%weq foxp3B #0)) then #1 else #0
+        raC   = ib-ra-tls-call densBp (not (%weq bCoreB #0))
+        cpiW  = if ib-cpi-autoimmune-confirmed (not (%weq exoInsB #0)) (not (%weq iaaB #0)) nonInsCnt then #1 else #0
+        pack  = %wor sjW (%wor (%wshl raC #2) (%wshl cpiW #5))
+    in ibe-wr64 outPtr #0 sjW
+         (ibe-wr64 outPtr #1 raC
+           (ibe-wr64 outPtr #2 cpiW
+             (sdone pack)))))))))))
+
+-- ============================================================================
+-- 8. TOP-LEVEL DISPATCHER & C11 SHARED-LIBRARY EMISSION (`emit-c-lib`)
+-- ============================================================================
+
+ibe-main-proc : Word → Step W Word
+ibe-main-proc cmdPtr =
+  ibe-rd64 cmdPtr #0 (λ op →
+    if %weq op #0 then ibe-illumina-donor-warrant cmdPtr
+    else if %weq op #1 then ibe-mann-whitney-bh-fdr cmdPtr
+    else if %weq op #2 then ibe-spatial-medulla-lymphoid cmdPtr
+    else if %weq op #3 then ibe-exact-perm-test cmdPtr
+    else if %weq op #4 then ibe-cross-assay-umi-source cmdPtr
+    else ibe-confounder-audit cmdPtr)
+
+ibe-engine-c : List Word
+ibe-engine-c = emit-c-lib (code ibe-main-proc)

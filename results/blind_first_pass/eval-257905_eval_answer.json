@@ -1,0 +1,196 @@
+{
+  "S01": {
+    "CHRNA1": {
+      "call": "other",
+      "reason": "In S01 (P09, WHO B1), CHRNA1 averages 3.69 per million UMIs (199 UMIs) but exhibits intense spatial clustering (max 17 UMIs/spot, Moran's I = +0.317, empirical p = 0.001 vs 1407 zero-scRNA negative-control probes). Deconvolution against scRNA-seq lineages assigns 0.0% of above-background UMIs to KRT5/FOXN1/AIRE tumor epithelium (epi-high 2.22 CPM vs epi-low 5.84 CPM) and localizes the hotspot to TREM2+/CHIT1+/GPNMB+/CD68+ myeloid macrophage clusters (10.19 CPM, top NNLS lineage OTHER_Myeloid), deciding call 'other'."
+    },
+    "TTN": {
+      "call": "epithelium",
+      "reason": "Across S01 (P09, WHO B1), TTN reaches 18.67 per million UMIs (1008 UMIs, empirical p < 0.01 vs 1407 zero-scRNA negative-control probes at 95th percentile 1.83 CPM; Moran's I = +0.138, p = 0.009). Deconvolving spots against thymus scRNA-seq (where mTEC_AIRE expresses TTN at 1761.2 CPM alongside DN/DP thymocytes at 41.2 CPM), strict AIRE>=2 medullary epithelial spots (n=72) concentrate TTN to 33.41 CPM (1.79x section mean, NNLS epithelial share 54.3%), confirming tumor/medullary epithelium expression ('epithelium')."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S01 (P09, WHO B1), RYR1 totals 90 UMIs across 3822 spots (1.67 per million UMIs, max 3 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 1.83 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.020, empirical p = 0.103) and multi-UMI spot rate (1/3822) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "epithelium",
+      "reason": "In S01 (P09, WHO B1), RYR3 is expressed at 66.24 per million UMIs (3576 UMIs across 3822 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 1.83 CPM, empirical p = 0.001) and quiescent thymoma baseline (3.16 CPM; Moran's I = +0.221, p = 0.004). Matching the thymus scRNA-seq reference (nmTEC=20.5 CPM and cTEC=4.8 CPM), expression concentrates 85.72 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 19.05 CPM in low-epithelial spots (NNLS epithelial attribution 57.0%), deciding call 'epithelium'."
+    }
+  },
+  "S04": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S04 (P11, WHO B2), CHRNA1 totals 167 UMIs across 3798 spots (4.15 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 1.86 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.014, empirical p = 0.139) and multi-UMI spot rate (13/3798) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S04 (P11, WHO B2), TTN is expressed at 22.45 per million UMIs (903 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 1.86 CPM, empirical p = 0.003). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 84.0% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 2 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S04 (P11, WHO B2), RYR1 totals 113 UMIs across 3798 spots (2.81 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 1.86 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.025, empirical p = 0.055) and multi-UMI spot rate (4/3798) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "epithelium",
+      "reason": "In S04 (P11, WHO B2), RYR3 is expressed at 18.72 per million UMIs (753 UMIs across 3798 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 1.86 CPM, empirical p = 0.004) and quiescent thymoma baseline (3.16 CPM; Moran's I = +0.108, p = 0.003). Matching the thymus scRNA-seq reference (nmTEC=20.5 CPM and cTEC=4.8 CPM), expression concentrates 22.44 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 5.85 CPM in low-epithelial spots (NNLS epithelial attribution 86.4%), deciding call 'epithelium'."
+    }
+  },
+  "S09": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S09 (P10, WHO B2), CHRNA1 totals 214 UMIs across 4326 spots (4.42 per million UMIs, max 3 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 6.57 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.002, empirical p = 0.645) and multi-UMI spot rate (6/4326) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S09 (P10, WHO B2), TTN is expressed at 32.86 per million UMIs (1589 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 6.57 CPM, empirical p = 0.003). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 85.7% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 9 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S09 (P10, WHO B2), RYR1 totals 89 UMIs across 4326 spots (1.84 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 6.57 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.007, empirical p = 0.449) and multi-UMI spot rate (2/4326) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "none",
+      "reason": "In section S09 (P10, WHO B2), RYR3 totals 153 UMIs across 4326 spots (3.16 per million UMIs, max 3 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 6.57 CPM) and non-expressing control sections S09/S19 (3.16 CPM). Spatial autocorrelation (Moran's I = +0.001, empirical p = 0.670) and multi-UMI spot rate (6/4326) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    }
+  },
+  "S11": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S11 (P05, WHO B1), CHRNA1 totals 175 UMIs across 4375 spots (2.96 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.94 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.009, empirical p = 0.236) and multi-UMI spot rate (3/4375) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S11 (P05, WHO B1), TTN is expressed at 27.40 per million UMIs (1620 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 4.94 CPM, empirical p = 0.004). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 80.0% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 4 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "epithelium",
+      "reason": "In S11 (P05, WHO B1), RYR1 is expressed at 12.87 per million UMIs (761 UMIs across 4375 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 4.94 CPM, empirical p = 0.008) and quiescent thymoma baseline (1.84 CPM; Moran's I = +0.040, p = 0.004). Matching the thymus scRNA-seq reference (mTEC_AIRE=113.2 CPM and TEC=1.1 CPM), expression concentrates 16.84 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 9.39 CPM in low-epithelial spots (NNLS epithelial attribution 70.3%), deciding call 'epithelium'."
+    },
+    "RYR3": {
+      "call": "epithelium",
+      "reason": "In S11 (P05, WHO B1), RYR3 is expressed at 11.48 per million UMIs (679 UMIs across 4375 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 4.94 CPM, empirical p = 0.008) and quiescent thymoma baseline (3.16 CPM; Moran's I = +0.075, p = 0.002). Matching the thymus scRNA-seq reference (nmTEC=20.5 CPM and cTEC=4.8 CPM), expression concentrates 20.15 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 4.30 CPM in low-epithelial spots (NNLS epithelial attribution 92.8%), deciding call 'epithelium'."
+    }
+  },
+  "S16": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S16 (P13, WHO B2), CHRNA1 totals 233 UMIs across 4524 spots (4.18 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.89 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.005, empirical p = 0.476) and multi-UMI spot rate (11/4524) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S16 (P13, WHO B2), TTN is expressed at 16.69 per million UMIs (930 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 4.89 CPM, empirical p = 0.007). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 80.2% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 14 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S16 (P13, WHO B2), RYR1 totals 62 UMIs across 4524 spots (1.11 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.89 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.037, empirical p = 0.009) and multi-UMI spot rate (1/4524) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "none",
+      "reason": "In section S16 (P13, WHO B2), RYR3 totals 75 UMIs across 4524 spots (1.35 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.89 CPM) and non-expressing control sections S09/S19 (3.16 CPM). Spatial autocorrelation (Moran's I = +0.008, empirical p = 0.355) and multi-UMI spot rate (1/4524) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    }
+  },
+  "S17": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S17 (P09, WHO B1), CHRNA1 totals 213 UMIs across 3148 spots (4.00 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.04 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.046, empirical p = 0.054) and multi-UMI spot rate (14/3148) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "epithelium",
+      "reason": "Across S17 (P09, WHO B1), TTN reaches 23.41 per million UMIs (1247 UMIs, empirical p < 0.01 vs 1407 zero-scRNA negative-control probes at 95th percentile 4.04 CPM; Moran's I = +0.347, p = 0.002). Deconvolving spots against thymus scRNA-seq (where mTEC_AIRE expresses TTN at 1761.2 CPM alongside DN/DP thymocytes at 41.2 CPM), strict AIRE>=2 medullary epithelial spots (n=54) concentrate TTN to 45.60 CPM (1.95x section mean, NNLS epithelial share 33.0%), confirming tumor/medullary epithelium expression ('epithelium')."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S17 (P09, WHO B1), RYR1 totals 117 UMIs across 3148 spots (2.20 per million UMIs, max 4 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 4.04 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.094, empirical p = 0.019) and multi-UMI spot rate (8/3148) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "epithelium",
+      "reason": "In S17 (P09, WHO B1), RYR3 is expressed at 54.75 per million UMIs (2917 UMIs across 3148 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 4.04 CPM, empirical p = 0.001) and quiescent thymoma baseline (3.16 CPM; Moran's I = +0.375, p = 0.001). Matching the thymus scRNA-seq reference (nmTEC=20.5 CPM and cTEC=4.8 CPM), expression concentrates 54.36 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 27.73 CPM in low-epithelial spots (NNLS epithelial attribution 70.3%), deciding call 'epithelium'."
+    }
+  },
+  "S18": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S18 (P04, WHO B1), CHRNA1 totals 137 UMIs across 4186 spots (2.80 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 3.30 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.010, empirical p = 0.194) and multi-UMI spot rate (1/4186) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S18 (P04, WHO B1), TTN is expressed at 33.99 per million UMIs (1666 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 3.30 CPM, empirical p = 0.003). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 92.9% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 31 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S18 (P04, WHO B1), RYR1 totals 59 UMIs across 4186 spots (1.20 per million UMIs, max 1 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 3.30 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = +0.034, empirical p = 0.009) and multi-UMI spot rate (0/4186) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "epithelium",
+      "reason": "In S18 (P04, WHO B1), RYR3 is expressed at 6.79 per million UMIs (333 UMIs across 4186 spots), significantly exceeding both the 1407 zero-scRNA Visium negative-control probes (95th percentile 3.30 CPM, empirical p = 0.009) and quiescent thymoma baseline (3.16 CPM; Moran's I = +0.014, p = 0.097). Matching the thymus scRNA-seq reference (nmTEC=20.5 CPM and cTEC=4.8 CPM), expression concentrates 10.77 CPM in top-quartile KRT5/FOXN1/EPCAM epithelial spots versus 3.83 CPM in low-epithelial spots (NNLS epithelial attribution 97.6%), deciding call 'epithelium'."
+    }
+  },
+  "S19": {
+    "CHRNA1": {
+      "call": "none",
+      "reason": "In section S19 (P12, WHO B1), CHRNA1 totals 146 UMIs across 3894 spots (3.91 per million UMIs, max 3 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 5.90 CPM) and non-expressing control sections S09/S19 (4.42 CPM). Spatial autocorrelation (Moran's I = +0.049, empirical p = 0.027) and multi-UMI spot rate (8/3894) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "TTN": {
+      "call": "other",
+      "reason": "In S19 (P12, WHO B1), TTN is expressed at 22.32 per million UMIs (834 UMIs), well above the 1407 zero-scRNA Visium negative-control probe distribution (95th percentile 5.90 CPM, empirical p = 0.005). Cross-assay deconvolution with thymus scRNA-seq\u2014where immature DN/DP thymocytes (41.2 CPM) and B lymphocytes (36.4 CPM) transcribe TTN while cTEC (4.0 CPM) and nmTEC (0.4 CPM) do not\u2014attributes 80.0% of signal to non-epithelial lymphocytes (top lineage OTHER_ImmT, only 7 AIRE>=2 spots present), deciding call 'other'."
+    },
+    "RYR1": {
+      "call": "none",
+      "reason": "In section S19 (P12, WHO B1), RYR1 totals 37 UMIs across 3894 spots (0.99 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 5.90 CPM) and non-expressing control sections S09/S19 (1.84 CPM). Spatial autocorrelation (Moran's I = -0.000, empirical p = 0.840) and multi-UMI spot rate (1/3894) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    },
+    "RYR3": {
+      "call": "none",
+      "reason": "In section S19 (P12, WHO B1), RYR3 totals 82 UMIs across 3894 spots (2.19 per million UMIs, max 2 UMI/spot), which sits within the empirical FFPE probe-ligation background calibrated from 1407 Visium probes having zero UMIs across all 83,323 thymus scRNA-seq cells (95th percentile 5.90 CPM) and non-expressing control sections S09/S19 (3.16 CPM). Spatial autocorrelation (Moran's I = +0.013, empirical p = 0.515) and multi-UMI spot rate (2/3894) show no localized cellular expression above off-target probe noise, deciding call 'none'."
+    }
+  },
+  "rate": {
+    "S01": {
+      "CHRNA1": 3.69,
+      "TTN": 18.67,
+      "RYR1": 1.67,
+      "RYR3": 66.24
+    },
+    "S04": {
+      "CHRNA1": 4.15,
+      "TTN": 22.45,
+      "RYR1": 2.81,
+      "RYR3": 18.72
+    },
+    "S09": {
+      "CHRNA1": 4.42,
+      "TTN": 32.86,
+      "RYR1": 1.84,
+      "RYR3": 3.16
+    },
+    "S11": {
+      "CHRNA1": 2.96,
+      "TTN": 27.4,
+      "RYR1": 12.87,
+      "RYR3": 11.48
+    },
+    "S16": {
+      "CHRNA1": 4.18,
+      "TTN": 16.69,
+      "RYR1": 1.11,
+      "RYR3": 1.35
+    },
+    "S17": {
+      "CHRNA1": 4.0,
+      "TTN": 23.41,
+      "RYR1": 2.2,
+      "RYR3": 54.75
+    },
+    "S18": {
+      "CHRNA1": 2.8,
+      "TTN": 33.99,
+      "RYR1": 1.2,
+      "RYR3": 6.79
+    },
+    "S19": {
+      "CHRNA1": 3.91,
+      "TTN": 22.32,
+      "RYR1": 0.99,
+      "RYR3": 2.19
+    }
+  }
+}
