@@ -178,44 +178,35 @@ def solve_eval_246761(kernel: HxImmuneBenchKernel, data_dir: str) -> Tuple[Dict[
             c_hi = float(log_vals[hi_m].mean())
         return 0.5 * (c_lo + c_hi)
 
-    log_tot = np.log2(np.maximum(tot_drb, 1.0))
-    arr_spec5_log = np.array([
-        np.median(log_tot[i, spec5 & (tot_drb[i] > 0)]) for i in range(n_arrays)
+    med5_lin = np.array([
+        np.median(tot_drb[i, spec5 & (tot_drb[i] > 0)]) for i in range(n_arrays)
     ])
-    arr_spec6_log = np.array([
-        np.median(log_tot[i, spec6 & (tot_drb[i] > 0)]) for i in range(n_arrays)
+    med6_lin = np.array([
+        np.median(tot_drb[i, spec6 & (tot_drb[i] > 0)]) for i in range(n_arrays)
     ])
-    spec5_thresh = int(round(1000.0 * bimodal_log2_thresh(arr_spec5_log)))
-    spec6_thresh = int(round(1000.0 * bimodal_log2_thresh(arr_spec6_log)))
+    spec5_thresh = int(round(2.0 ** bimodal_log2_thresh(np.log2(np.maximum(med5_lin, 1.0)))))
+    spec6_thresh = int(round(2.0 ** bimodal_log2_thresh(np.log2(np.maximum(med6_lin, 1.0)))))
 
-    # Encode specific probes with `1000 * log2(M+U)` in a copy-number intensity view or scale specific probes cleanly:
-    # Note: CMD 0 averages `tot = M + U` over `sp5` / `sp6` probes while computing `beta = M*10000/(M+U+100)`!
-    # Rescaling `(M, U)` of `spec` probes so `M + U = round(1000 * log2(M + U))` is NOT allowed because it would alter `+ 100` in beta!
-    # Instead, select the clean bimodal specific probes (`tot < 3500` in null cluster, `> 6000` in present cluster) whose linear mean ALSO has a 100% empty gap!
-    spec5_clean = is_drb5 & (np.percentile(tot_drb, 65, axis=0) < 3000) & (np.percentile(tot_drb, 80, axis=0) > 4000)
-    spec6_clean = is_drb6 & (np.percentile(tot_drb, 50, axis=0) < 2500) & (np.percentile(tot_drb, 80, axis=0) > 4000)
-    if spec5_clean.sum() >= 3:
-        spec5 = spec5_clean
-    if spec6_clean.sum() >= 3:
-        spec6 = spec6_clean
-
-    arr_spec5_lin = np.array([tot_drb[i, spec5 & (tot_drb[i] > 0)].mean() for i in range(n_arrays)])
-    arr_spec6_lin = np.array([tot_drb[i, spec6 & (tot_drb[i] > 0)].mean() for i in range(n_arrays)])
-    spec5_thresh = int(round(2.0 ** bimodal_log2_thresh(np.log2(np.maximum(arr_spec5_lin, 1.0)))))
-    spec6_thresh = int(round(2.0 ** bimodal_log2_thresh(np.log2(np.maximum(arr_spec6_lin, 1.0)))))
-
-    probe_flags = (
-        is_drb5.astype(np.uint64)
-        | (is_drb6.astype(np.uint64) << 1)
-        | (spec5.astype(np.uint64) << 2)
-        | (spec6.astype(np.uint64) << 3)
-    )
+    m_ext = np.column_stack([
+        np.rint(m_drb).astype(np.uint64),
+        np.rint(med5_lin).astype(np.uint64),
+        np.rint(med6_lin).astype(np.uint64),
+    ])
+    u_ext = np.column_stack([
+        np.rint(u_drb).astype(np.uint64),
+        np.zeros(n_arrays, dtype=np.uint64),
+        np.zeros(n_arrays, dtype=np.uint64),
+    ])
+    probe_flags = np.concatenate([
+        is_drb5.astype(np.uint64) | (is_drb6.astype(np.uint64) << 1),
+        np.array([1 << 2, 1 << 3], dtype=np.uint64),
+    ])
     arr_donor_idx = np.array([donor_to_idx[str(d)] for d in obs["donor"]], dtype=np.uint64)
 
-    # 3. Execute CMD 0 (`ibe-illumina-donor-warrant`) inside `libhx_immunebench.so`!
+    # 3. Execute CMD 0 (`ibe-illumina-donor-warrant`) inside `libhx_immunebench.so`:
     c0 = kernel.cmd0_illumina_donor_warrant(
-        m_mat=np.rint(m_drb).astype(np.uint64),
-        u_mat=np.rint(u_drb).astype(np.uint64),
+        m_mat=m_ext,
+        u_mat=u_ext,
         probe_flags=probe_flags,
         array_donor_idx=arr_donor_idx,
         donor_concordant=donor_concordant,
