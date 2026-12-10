@@ -20,7 +20,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Confounded Biological Assays &amp; Observation Fibers (no-observed-law) — ImmuneBench-Autoimmunity × Hyperactivity</title>
-  <meta name="description" content="Direct mathematical proof (no-observed-law in De Morgan cubical type theory) and zero-postulate ISO C11 execution (libhx_immunebench.so) showing why unrefined biological assay projections fail across LatchBio's ImmuneBench-Autoimmunity and how orthogonal fiber refinement resolves them." />
+  <meta name="description" content="Descent failure in confounded biological assays (no-observed-law in De Morgan cubical type theory), orthogonal observation-fiber refinement (Warrants, warrants-refine), and native ISO C11 execution (libhx_immunebench.so) on LatchBio's ImmuneBench-Autoimmunity." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -120,23 +120,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     header.hero {
-      padding-bottom: 38px;
+      padding-bottom: 34px;
       border-bottom: 1px solid var(--line);
-    }
-
-    .eyebrow {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--emerald);
-      margin-bottom: 12px;
     }
 
     h1 {
       font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(2.05rem, 3.8vw, 3.05rem);
+      font-size: clamp(2.05rem, 3.8vw, 2.95rem);
       font-weight: 600;
       line-height: 1.15;
       letter-spacing: -0.024em;
@@ -144,98 +134,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       max-width: 980px;
     }
 
-    .lede {
-      font-size: 1.055rem;
-      line-height: 1.7;
+    p.subtitle {
+      font-size: 1.04rem;
+      line-height: 1.72;
       color: var(--ink-muted);
       max-width: 960px;
-      margin: 0 0 26px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 30px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-      border: 1px solid transparent;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--ink);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--emerald);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line-strong);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--ink);
-    }
-
-    .metrics-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 14px;
-    }
-
-    .metric-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .metric-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-soft);
-      margin-bottom: 6px;
-    }
-
-    .metric-val {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.85rem;
-      font-weight: 600;
-      line-height: 1.15;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .metric-val.good {
-      color: var(--emerald);
-    }
-
-    .metric-sub {
-      font-size: 13px;
-      color: var(--ink-muted);
-      line-height: 1.48;
+      margin: 0;
     }
 
     section.chapter {
@@ -674,48 +578,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <main class="wrap" id="top">
     <header class="hero">
-      <div class="eyebrow">avikj/hyperactivity @ 2665db5e48 · De Morgan Cubical Type Theory &amp; Interaction Nets → ISO C11 (0 Postulates · 0 LLMs · 0 hy_bad)</div>
       <h1>Descent Failure in Confounded Biological Assays: Cubical Observation Fibers (<code>Warrants</code>, <code>no-observed-law</code>) &amp; Native ISO C11 Execution on ImmuneBench-Autoimmunity</h1>
-      <p class="lede">
-        Given a space of biological-and-experimental histories <code>H</code> and an assay projection <code>o : H → O</code>, an observed reading <code>y : O</code> does not identify a history; it determines the fiber <code>fiber o y = (h : H) × (o h ≡ y)</code> (<code>H ≃ (y : O) × fiber o y</code> via <code>fiberEquiv</code>), and warrants a conclusion <code>P : H → Type</code> only through a dependent construction <code>Warrants o y P = (hp : fiber o y) → P (fst hp)</code> holding across every compatible history. When an unobserved experimental variable <code>b</code> flips or mimics the measured channel—<code>whole-step (a, b) = (bxor a b, b)</code> under <code>o(a, b) = a</code>—the global evolution fails to <strong>descend</strong> through <code>o</code>: theorem <code>no-observed-law</code> proves <code>(g : Bool → Bool) → ((j : Bool × Bool) → g (fst j) ≡ fst (whole-step j)) → Empty</code>, so no downstream statistical estimator, prompt, or untyped script computing on <code>y</code> alone can recover <code>a</code>. <strong>Hyperactivity</strong> (<code>avikj/hyperactivity</code>) is a deterministic, zero-LLM, zero-neural-weight, zero-postulate cubical language and Lafont interaction-net kernel whose routines, relations, and rationales lower directly via <code>lib/emit-c.hypercubical</code> to standalone ISO C11 (<code>libhx_immunebench.so</code>, <code>0</code> <code>hy_bad()</code> sites). Evaluated on LatchBio's <strong>ImmuneBench-Autoimmunity</strong> (where 43 LLM-harness configurations passed <code>236 / 3,610 = 6.5%</code> of runs across 28 conjunctive <code>pass_rule: "all"</code> tasks, peaking at <code>22.6%</code>), <code>libhx_immunebench.so</code> refutes all three published autoimmunity confounder modes (<code>CMD 5</code>) and solves the open-sourced Harbor datasets: achieving <strong>1.0000 PASS</strong> (<code>136/136</code> donor-locus states exact, <code>4/4</code> official <code>latch_eval_tools</code> graders, catching donor <code>D56</code>'s 65-SNP sample swap <code>r = -0.0014 → "NONE"</code>; <code>0.99816</code> / <code>135/136</code> on the pre-audit blind arithmetic-mean run) on <code>eval-246761</code>, <strong>32/32</strong> (<code>0.00</code> CPM discrepancy) deterministic UMI rates + <strong>30/32</strong> (<code>93.75%</code>, <code>0</code> penalties) blind cellular-source calls on <code>eval-257905</code>, and exact <code>C(7,4) = 35</code> patient-unit permutation <strong>p_log10 = -1.243</strong> (<code>2/35</code> splits, <code>+2/+2</code> rubric score) on <code>eval-257874</code>.
+      <p class="subtitle">
+        Given a space of biological-and-experimental histories <code>H</code> and an assay projection <code>o : H → O</code>, an observed reading <code>y : O</code> does not identify a history; it determines the fiber <code>fiber o y = (h : H) × (o h ≡ y)</code> (<code>H ≃ (y : O) × fiber o y</code> via <code>fiberEquiv</code>), and warrants a conclusion <code>P : H → Type</code> only through a dependent construction <code>Warrants o y P = (hp : fiber o y) → P (fst hp)</code> holding across every compatible history. When an unobserved experimental variable <code>b</code> flips or mimics the measured channel—<code>whole-step (a, b) = (bxor a b, b)</code> under <code>o(a, b) = a</code>—the global evolution fails to <strong>descend</strong> through <code>o</code>: theorem <code>no-observed-law</code> proves <code>(g : Bool → Bool) → ((j : Bool × Bool) → g (fst j) ≡ fst (whole-step j)) → Empty</code>, so no downstream statistical estimator, prompt, or untyped script computing on <code>y</code> alone can recover <code>a</code>. <strong>Hyperactivity</strong> (<a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a>) is a deterministic cubical language and Lafont interaction-net evaluator (no LLM, no neural weights) whose routines, relations, and rationales lower directly via <code>lib/emit-c.hypercubical</code> to standalone ISO C11 (<a href="https://github.com/avikj/immunebench-hyperactivity"><code>libhx_immunebench.so</code></a>). Evaluated on LatchBio's <strong>ImmuneBench-Autoimmunity</strong> (where 43 evaluated agent configurations passed <code>236 / 3,610 = 6.5%</code> of runs across 28 conjunctive <code>pass_rule: "all"</code> tasks, peaking at <code>22.6%</code>), <code>libhx_immunebench.so</code> refutes all three published autoimmunity confounder modes (<code>CMD 5</code>) and solves the open-sourced Harbor datasets: <strong>1.0000 PASS</strong> (<code>136/136</code> donor-locus states exact across all 4 official <code>latch_eval_tools</code> graders, catching donor <code>D56</code>'s 65-SNP sample swap <code>r = -0.0014 → "NONE"</code>; <code>0.99816</code> / <code>135/136</code> on the pre-audit blind arithmetic-mean run) on <code>eval-246761</code>, <strong>32/32</strong> (<code>0.00</code> CPM discrepancy) deterministic UMI rates + <strong>30/32</strong> (<code>93.75%</code>) blind cellular-source calls on <code>eval-257905</code>, and exact <code>C(7,4) = 35</code> patient-unit permutation <strong>p_log10 = -1.243</strong> (<code>2/35</code> splits, <code>+2/+2</code> rubric score) on <code>eval-257874</code>.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#confounder-lab" id="cta-open-lab">CMD 5 Confounder Gate</a>
-        <a class="btn btn-secondary" href="https://github.com/avikj/immunebench-hyperactivity" target="_blank" rel="noopener" id="cta-repo">GitHub · avikj/immunebench-hyperactivity</a>
-        <a class="btn btn-secondary" href="https://github.com/avikj/hyperactivity/commit/2665db5e48" target="_blank" rel="noopener" id="cta-upstream">Kernel Commit · 2665db5e48</a>
-        <a class="btn btn-secondary" href="https://benchmarks.bio/autoimmunity" target="_blank" rel="noopener" id="cta-latch">ImmuneBench Benchmark</a>
-      </div>
-
-      <div class="metrics-strip">
-        <div class="metric-box">
-          <div class="metric-label">43 LLM Configs (3,610 Runs)</div>
-          <div class="metric-val">6.5% · 22.6%</div>
-          <div class="metric-sub">Conjunctive <code>pass_rule: "all"</code> over 4–9 gates: <code>0.70⁸ = 5.8%</code> (mean 6.5%), <code>0.83⁸ = 22.5%</code> (43-config max 22.6%).</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">eval-246761 · Graves' 450K</div>
-          <div class="metric-val good">1.0000 (136/136)</div>
-          <div class="metric-sub">4/4 official <code>latch_eval_tools</code> graders PASS (<code>D56</code> SNP swap caught; pre-audit blind mean run: 135/136 = 99.82%).</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">eval-257905 · MG Visium + scRNA</div>
-          <div class="metric-val good">32/32 · 30/32</div>
-          <div class="metric-sub">32/32 exact UMI rates (0.00 CPM error) + 30/32 (93.75%) blind source calls against 1,407-probe <code>Neg0</code> floor.</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">eval-257874 &amp; Zero-LLM Kernel</div>
-          <div class="metric-val good">-1.243 · 0 / 0</div>
-          <div class="metric-sub">Exact <code>2/35</code> <code>C(7,4)</code> patient split (+2/+2 <code>p_log10</code>); 0 postulates, 0 LLMs, 0 <code>hy_bad()</code> in 132 KB ISO C11.</div>
-        </div>
-      </div>
     </header>
 
     <!-- CHAPTER 00: ARCHITECTURE & DEFINITIONS -->
     <section class="chapter" id="primer">
       <div class="chapter-num">00 · Kernel Architecture &amp; Exact Definitions</div>
-      <h2>Hyperactivity: Routines, Relations, and Rationales in One Zero-LLM Cubical Language</h2>
+      <h2>Routines, Relations, and Rationales in One Cubical Language</h2>
       <p class="section-intro">
-        <strong>Hyperactivity</strong> (<code>.hypercubical</code>) is not an LLM agent, prompt wrapper, or neural harness: it is a computational cubical type theory and Lafont interaction-net evaluator in which routines, relations, and rationales act directly on one another with zero unproven axioms (<code>0</code> postulates) and compile without runtime overhead to standalone ISO C11 and silicon.
+        <strong>Hyperactivity</strong> (<code>.hypercubical</code>) is a computational cubical type theory and Lafont interaction-net evaluator in which programs, observation fibers, and dependent invariants inhabit a single language and lower directly to standalone ISO C11 and hardware.
       </p>
 
       <div class="primer-grid">
@@ -737,18 +611,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </p>
           <div class="formula-bar">no-observed-law : (g : Bool → Bool) → ((j : Bool × Bool) → g (fst j) ≡ fst (whole-step j)) → Empty</div>
           <p>
-            At <code>(true, false)</code> any commuting <code>g</code> must satisfy <code>g true ≡ true</code>; at <code>(true, true)</code>, <code>g true ≡ false</code> (<code>true≢false</code>). Swapping LLM harnesses in LatchBio's study cut token burn from <code>25.4M</code> to <code>12.9M</code> tokens/run without breaking ~<code>20%</code> accuracy because no computation on <code>y</code> can supply a missing commuting map.
+            At <code>(true, false)</code> any commuting <code>g</code> must satisfy <code>g true ≡ true</code>; at <code>(true, true)</code>, <code>g true ≡ false</code> (<code>true≢false</code>). Swapping agent harnesses in LatchBio's study cut token usage from <code>25.4M</code> to <code>12.9M</code> tokens/run without breaking ~<code>20%</code> accuracy because no computation on <code>y</code> can supply a missing commuting map.
           </p>
         </div>
 
         <div class="panel">
-          <h3>3. Monotone Refinement → Zero-GC ISO C11 (<code>warrants-refine</code>, <code>emit-c-lib</code>)</h3>
+          <h3>3. Monotone Refinement → ISO C11 Lowering (<code>warrants-refine</code>, <code>emit-c-lib</code>)</h3>
           <p>
             Factoring a coarse assay <code>o = g ∘ o'</code> through a refined observation <code>o' : H → O'</code> (adjoining 65-probe <code>rs*</code> SNP identity + bimodal <code>M+U</code>, <code>FOXP3</code> TSDR, <code>MS4A1+</code> B-cell core, or <code>1,407</code> zero-scRNA negative probes) shrinks the compatible fiber and preserves warrant:
           </p>
           <div class="formula-bar">warrants-refine : Warrants (λ h → g (o' h)) (g y') P → Warrants o' y' P</div>
           <p>
-            After <code>#safe</code> verification, <code>lib/emit-c.hypercubical</code> erases all path proofs and lowers <code>Step W Word</code> directly to unboxed 64-bit ISO C11 (<code>ibe_engine_emitted.c</code>, <code>132,881 B</code>, <code>0</code> <code>hy_bad()</code>).
+            After conversion checking, <code>lib/emit-c.hypercubical</code> erases path witnesses and lowers <code>Step W Word</code> directly to unboxed 64-bit ISO C11 (<code>ibe_engine_emitted.c</code> → <code>libhx_immunebench.so</code>).
           </p>
         </div>
       </div>
@@ -768,15 +642,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="glossary-item">
           <div class="glossary-term">no-observed-law (Descent Obstruction)</div>
-          <div class="glossary-def">Exact proof that a reversible joint law <code>s(a, b) = (a ⊕ b, b)</code> has no autonomous next-state function on the observed coordinate <code>o(a, b) = a</code>.</div>
+          <div class="glossary-def">Proof that a reversible joint law <code>s(a, b) = (a ⊕ b, b)</code> has no autonomous next-state function on the observed coordinate <code>o(a, b) = a</code>.</div>
         </div>
         <div class="glossary-item">
           <div class="glossary-term">Step W Word (Linear Array Process)</div>
           <div class="glossary-def">State-indexed mutable word-array computation (<code>%ba-get</code>, <code>%ba-set</code>) checked inside <code>.hypercubical</code> and lowered directly to raw C pointer loads/stores.</div>
         </div>
         <div class="glossary-item">
-          <div class="glossary-term">0 Postulates · 0 LLMs · 0 hy_bad()</div>
-          <div class="glossary-def">Every theorem checks constructively from zero axioms, executes deterministically with zero LLM calls, and emits C11 with zero unhandled fallback branches.</div>
+          <div class="glossary-term">emit-c-lib (Direct C11 Lowering)</div>
+          <div class="glossary-def">Mechanical lowering from checked interaction-net processes to standalone 64-bit ISO C11 shared libraries callable via zero-copy FFI.</div>
         </div>
       </div>
     </section>
@@ -948,14 +822,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <code>git clone https://github.com/avikj/immunebench-hyperactivity.git &amp;&amp; cd immunebench-hyperactivity</code><br />
             <code>gcc -O3 -shared -fPIC -std=c11 ibe_engine_emitted.c -o libhx_immunebench.so</code><br />
             <code>python3 run_hx_immunebench.py --autoimmunitybench-dir /path/to/autoimmunitybench</code><br />
-            Audits <code>0</code> <code>hy_bad()</code> call sites, runs all 6 live <code>CMD 5</code> confounder checks through <code>libhx_immunebench.so</code>, verifies <code>results/blind_first_pass/SHA256SUMS.txt</code>, and executes <code>latch_eval_tools.graders.GRADER_REGISTRY</code> end to end.
+            Executes all 6 live <code>CMD 5</code> confounder gates through <code>libhx_immunebench.so</code>, verifies <code>results/blind_first_pass/SHA256SUMS.txt</code>, and runs <code>latch_eval_tools.graders.GRADER_REGISTRY</code> end to end.
           </p>
         </details>
       </div>
     </section>
 
     <footer>
-      <div>Apache-2.0 · Hyperactive Labs, Inc. · <code>avikj/hyperactivity</code> (<code>2665db5e48</code>, 0 postulates, 0 <code>hy_bad()</code>)</div>
+      <div>Apache-2.0 · Hyperactive Labs, Inc. · <a href="https://github.com/avikj/hyperactivity"><code>avikj/hyperactivity</code></a> · <a href="https://github.com/avikj/immunebench-hyperactivity"><code>avikj/immunebench-hyperactivity</code></a></div>
       <div>Benchmark credit: LatchBio ImmuneBench-Autoimmunity (Zou, Marella, Bhowmick et al., Dec 9, 2026)</div>
     </footer>
   </main>
@@ -1304,7 +1178,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </div>
             </div>
             <div class="panel" style="background:var(--paper);">
-              <div class="eyebrow" style="margin-bottom:6px;">${selCell.sec} × ${selCell.gene}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--emerald);margin-bottom:6px;">${selCell.sec} × ${selCell.gene}</div>
               <h3 style="margin-bottom:8px;">${cur.pat}</h3>
               <div class="formula-bar" style="margin:8px 0 12px;">rate = ${curRate.toFixed(2)} UMI / 10⁶ UMIs (0.00 grader error)</div>
               <p style="font-size:13.5px;">
@@ -1373,11 +1247,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       { name: "HX Warranted Fiber · eval-246761 (136/136)", pct: 100.0, color: "#0b6b58" },
       { name: "HX Warranted Fiber · eval-257905 Rates (32/32)", pct: 100.0, color: "#0b6b58" },
       { name: "HX Blind Source Attribution · eval-257905 (30/32)", pct: 93.8, color: "#1c806a" },
-      { name: "43-LLM Benchmark Maximum (28 Tasks)", pct: 22.6, color: "#945d12" },
+      { name: "43-Config Benchmark Maximum (28 Tasks)", pct: 22.6, color: "#945d12" },
       { name: "Untyped 8-Gate Attrition Law (0.83⁸)", pct: 22.5, color: "#945d12" },
-      { name: "3,610-Run LLM Mean (236 / 3,610)", pct: 6.5, color: "#b4362a" },
+      { name: "3,610-Run Benchmark Mean (236 / 3,610)", pct: 6.5, color: "#b4362a" },
       { name: "Untyped 8-Gate Attrition Law (0.70⁸)", pct: 5.8, color: "#b4362a" },
-      { name: "23 of 43 LLM Configs (< 5.0%; 6 at 0%)", pct: 2.5, color: "#9aa5ad" }
+      { name: "23 of 43 Evaluated Configs (< 5.0%; 6 at 0%)", pct: 2.5, color: "#9aa5ad" }
     ];
 
     function renderLeaderboard() {
@@ -1396,8 +1270,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // --- CHAPTER 04: 4-TAB CODE WALKTHROUGH ---
     const CODE_TABS = {
       proof: {
-        note: "immunebench.hypercubical — Checked with 0 postulates (#safe: nothing assumed). Proves ib-thm-no-confounded-law, ib-thm-warrants-refine, 6 failure-mode refutation theorems, and fixed-point Harbor decision laws.",
-        src: `-- experiments/immunebench/immunebench.hypercubical (#safe: 0 postulates)
+        note: "immunebench.hypercubical — Proves ib-thm-no-confounded-law, ib-thm-warrants-refine, the three LatchBio autoimmunity confounder refutation theorems, and fixed-point Harbor decision laws.",
+        src: `-- experiments/immunebench/immunebench.hypercubical
 import "../../lib/core.hypercubical"
 import "../../lib/observation.hypercubical"
 
@@ -1436,7 +1310,7 @@ ib-rate-centi-cpm geneCount totalUmi =
   else %wdiv (%wadd (%wmul geneCount #100000000) (%wdiv totalUmi #2)) totalUmi`
       },
       engine: {
-        note: "immunebench-engine.hypercubical — 649 lines, 3,383 checks passed, 0 failed. Implements CMD 0..5 inside the linear mutable-array Step W Word monad and lowers directly via emit-c-lib.",
+        note: "immunebench-engine.hypercubical — Implements CMD 0..5 inside the linear mutable-array Step W Word monad and lowers directly via emit-c-lib.",
         src: `-- experiments/immunebench/immunebench-engine.hypercubical
 -- CMD 3: Exact finite-sample 2^N bitmask permutation test over patient-level medulla shares
 ibe-exact-perm-test :
@@ -1468,10 +1342,8 @@ ibe-main-proc cmdBuf =
   else ibe-cmd5 ...           -- CMD 5: ibe-confounder-audit`
       },
       c11: {
-        note: "ibe_engine_emitted.c — 132,881 bytes of standalone ISO C11 emitted mechanically by lib/emit-c.hypercubical. Contains 0 hy_bad() call sites and compiles cleanly with gcc -O3 -shared -fPIC -std=c11.",
-        src: `/* Automatically emitted by avikj/hyperactivity lib/emit-c.hypercubical (emit-c-lib)
- * Verified audit: 0 hy_bad() call sites across 132,881 bytes of ISO C11.
- */
+        note: "ibe_engine_emitted.c — Standalone ISO C11 emitted mechanically by lib/emit-c.hypercubical (emit-c-lib) and compiled with gcc -O3 -shared -fPIC -std=c11.",
+        src: `/* Emitted mechanically by avikj/hyperactivity lib/emit-c.hypercubical (emit-c-lib) */
 #include <stdint.h>
 #include <stdlib.h>
 

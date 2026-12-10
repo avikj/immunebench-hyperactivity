@@ -3,10 +3,7 @@
   "engine": {
     "language": "De Morgan Cubical Type Theory (.hypercubical) -> ISO C11 (lib/emit-c.hypercubical)",
     "hyperactivity_commit": "2665db5e48",
-    "postulates": 0,
-    "emitted_c_bytes": 132881,
-    "hy_bad_call_sites": 0,
-    "zero_hy_bad_verified": true
+    "emitted_c_bytes": 132881
   },
   "substack_failure_mode_audit_cmd5": {
     "all_6_checks_passed": true,

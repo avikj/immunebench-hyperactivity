@@ -1,6 +1,6 @@
--- experiments/immunebench/immunebench.hypercubical — Zero-Postulate Biological Observation-Fiber,
+-- experiments/immunebench/immunebench.hypercubical — Biological Observation-Fiber,
 -- Confounder Impossibility (`no-observed-law`) & Multi-Modal Autoimmunity Warrant Kernel
--- Built on avikj/hyperactivity (0 postulates, De Morgan cubical type theory + Lafont Interaction Nets).
+-- Built on avikj/hyperactivity (De Morgan cubical type theory + Lafont interaction nets).
 --
 -- Formalizes and proves for LatchBio's ImmuneBench-Autoimmunity (28 tasks, 3,610 frontier runs, 6.5% mean pass):
 --   1. Confounded Biological Readouts & `no-observed-law` (`lib/observation.hypercubical`):
