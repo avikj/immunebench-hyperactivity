@@ -1,9 +1,9 @@
 -- experiments/immunebench/immunebench-engine.hypercubical — Full Native ImmuneBench-Autoimmunity
 -- Multi-Modal Bioinformatics Observation-Fiber & Confounder-Warrant Engine (`Step W Word` -> C11 via `emit-c-lib`).
 --
--- Executes all core statistical, spatial, epigenetic, and cross-assay cellular-attribution kernels inside
--- conversion-checked `.hypercubical` code (0 postulates, compiled via `lib/emit-c.hypercubical` `emit-c-lib`
--- to ISO C11 `ibe_engine_emitted.c` -> `libhx_immunebench.so` with 0 `hy_bad()` call sites):
+-- Executes all statistical, spatial, epigenetic, and cross-assay cellular-attribution kernels inside
+-- checked `.hypercubical` code lowered via `lib/emit-c.hypercubical` (`emit-c-lib`) to ISO C11
+-- (`ibe_engine_emitted.c` -> `libhx_immunebench.so`):
 --   * CMD 0 (`ibe-illumina-donor-warrant`):
 --       Infinium 450K `M`/`U` BeadChip array reducer over manifest CpGs (`HLA-DRB5` & `HLA-DRB6`), enforcing
 --       `rs`-SNP donor genotype concordance and locus-specific copy-number presence (`DR51` / `DR1-DR10` haplotype
