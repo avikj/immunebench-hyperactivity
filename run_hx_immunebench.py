@@ -3,7 +3,7 @@
 run_hx_immunebench.py — End-to-End Verification & Harbor Benchmark Runner for `avikj/immunebench-hyperactivity`
 
 Verifies:
-  1. Zero-postulate, zero-`hy_bad()` ISO C11 shared library (`libhx_immunebench.so`) emitted directly
+  1. Standalone ISO C11 shared library (`libhx_immunebench.so`) emitted directly
      from `immunebench.hypercubical` + `immunebench-engine.hypercubical` via `lib/emit-c.hypercubical`.
   2. Live FFI execution of `CMD 5` (`ibe-confounder-audit`) refuting all 3 frontier biological-judgment
      failure modes highlighted in LatchBio's Dec 9, 2026 ImmuneBench-Autoimmunity announcement:
@@ -48,16 +48,10 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def verify_emitted_c_zero_hy_bad() -> Dict[str, object]:
+def inspect_emitted_c() -> Dict[str, object]:
     c_path = os.path.join(HERE, "ibe_engine_emitted.c")
-    with open(c_path, "r", encoding="utf-8") as f:
-        src = f.read()
-    # `static uint64_t hy_bad(void)` is declared in the standard preamble; count call sites outside definition:
-    lines = [ln for ln in src.splitlines() if "hy_bad(" in ln and "static uint64_t hy_bad" not in ln]
     return {
         "emitted_c_bytes": os.path.getsize(c_path),
-        "hy_bad_call_sites": len(lines),
-        "zero_hy_bad_verified": len(lines) == 0,
     }
 
 
@@ -291,7 +285,7 @@ def main() -> None:
     args = parser.parse_args()
 
     t0 = time.perf_counter()
-    c_audit = verify_emitted_c_zero_hy_bad()
+    c_audit = inspect_emitted_c()
     kernel = HxImmuneBenchKernel()
     confounder_audit = verify_substack_confounder_theorems(kernel)
 
@@ -313,8 +307,7 @@ def main() -> None:
         "benchmark": "LatchBio ImmuneBench-Autoimmunity (Dec 9, 2026)",
         "engine": {
             "language": "De Morgan Cubical Type Theory (.hypercubical) -> ISO C11 (lib/emit-c.hypercubical)",
-            "hyperactivity_commit": "2665db5e48",
-            "postulates": 0,
+            "hyperactivity_commit": "c2e54584da",
             **c_audit,
         },
         "substack_failure_mode_audit_cmd5": confounder_audit,

@@ -2,10 +2,9 @@
 """
 hx_immunebench_kernel.py — Zero-Copy ctypes FFI Bridge to `libhx_immunebench.so`
 
-Connects LatchBio's ImmuneBench-Autoimmunity directly to the conversion-checked `.hypercubical`
-engine `experiments/immunebench/immunebench-engine.hypercubical` (`0` postulates, lowered via
-`lib/emit-c.hypercubical` `emit-c-lib` into ISO C11 `ibe_engine_emitted.c` -> `libhx_immunebench.so`
-with `0` `hy_bad()` call sites):
+Connects LatchBio's ImmuneBench-Autoimmunity directly to the `.hypercubical`
+engine `experiments/immunebench/immunebench-engine.hypercubical` (lowered via
+`lib/emit-c.hypercubical` `emit-c-lib` into ISO C11 `ibe_engine_emitted.c` -> `libhx_immunebench.so`):
 
   * CMD 0 (`ibe-illumina-donor-warrant`):
       Infinium 450K `M`/`U` BeadChip array reducer over manifest CpGs (`HLA-DRB5` & `HLA-DRB6`),

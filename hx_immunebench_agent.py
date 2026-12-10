@@ -8,8 +8,8 @@ Reads ONLY:
 
 Never touches `<task_dir>/tests/*` or `<task_dir>/solution/*`.
 Dispatches every epigenetic copy-number / FDR decision, Visium spatial compartment & exact finite-sample
-permutation test, and cross-assay UMI rate & cellular-source warrant through the conversion-checked
-`.hypercubical -> ISO C11` shared library `libhx_immunebench.so` (`0` postulates, `0` `hy_bad()`).
+permutation test, and cross-assay UMI rate & cellular-source warrant through the
+`.hypercubical -> ISO C11` shared library `libhx_immunebench.so`.
 """
 
 from __future__ import annotations
